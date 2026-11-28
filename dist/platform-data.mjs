@@ -86,6 +86,9 @@ courses.find(c=>c.id==='ibf').topics[10]=21;
 
 for(const c of courses)c.ready=c.id==='ibf';
 for(const c of courseChapters)topics.push({id:100+c.id,title:c.title,short:c.title,minutes:90,loop:['Reading','Flashcards','Case Studies','Practice','Watching','Quiz','Test'],hint:'Identify the concept, apply it to the evidence, and explain the consequence.',chapter:c.id});
-ibfSemester.topics=[...courseChapters.map(c=>100+c.id),18,19];
-ibfSemester.overview='Study Chapters 1–11 with complete reading, flashcards, case studies, practice, quizzes and final tests. Chapters 12–13 are coming soon.';
-ibfSemester.tag='11 CHAPTERS AVAILABLE';
+
+ibfSemester.topics=courseChapters.filter(c=>!c.course||c.course==='ibf').map(c=>100+c.id);
+ibfSemester.overview='Study Chapters 1–11 and 13–15 with reading, flashcards, cases, practice, quizzes and final tests. Chapter 12 is excluded.';
+ibfSemester.tag='14 CHAPTERS AVAILABLE';
+courses.splice(1,0,{id:'ibf-exam',title:'IBF Semester 1 Exam Preparation',tag:'EXAM · 21 DECEMBER 2026',symbol:'Ex.',topics:courseChapters.filter(c=>c.course==='ibf-exam').map(c=>100+c.id),overview:'Four revision blocks, supplementary review, four 20-mark checkpoints and two 100-mark mock exams. A dedicated course for the 21 December 2026 exam.',outcome:'Revise markets, policy, externalities and firms. Practise calculations, labelled diagrams and cause → effect → impact explanations.',techniques:'Reading · Flashcards · Cases · Practice · Quizzes · Checkpoints · Mock exams',ready:true,recommended:true,isNew:true});
+for(const c of courseChapters){const t=topics.find(t=>t.id===100+c.id);t.course=c.course||'ibf';t.unscored=c.id===205;t.loop=[['reading','Reading'],['cards','Flashcards'],['cases','Case studies'],['practice','Practice'],['videos','Watching'],['quiz','Quiz'],['test',c.id>=206?'Mock exam':c.id>=201?'Checkpoint':'Chapter test']].filter(([k])=>c[k].length).map(([,v])=>v);}
