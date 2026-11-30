@@ -3,3 +3,7 @@ export const diagramLibrary={"G02A": {"id": "G02A", "title": "Production possibi
 
 import {additionalChapters,additionalDiagrams} from './curriculum-extension.mjs';
 courseChapters.push(...additionalChapters);Object.assign(diagramLibrary,additionalDiagrams);
+
+
+import {grade9Chapters,grade9Diagrams} from './grade9-data.mjs';
+courseChapters.push(...grade9Chapters);Object.assign(diagramLibrary,grade9Diagrams);
