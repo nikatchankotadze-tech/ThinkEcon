@@ -7,3 +7,6 @@ courseChapters.push(...additionalChapters);Object.assign(diagramLibrary,addition
 
 import {grade9Chapters,grade9Diagrams} from './grade9-data.mjs';
 courseChapters.push(...grade9Chapters);Object.assign(diagramLibrary,grade9Diagrams);
+
+import {applyMarketSlides} from './market-slides-supplement.mjs';
+applyMarketSlides(courseChapters);
