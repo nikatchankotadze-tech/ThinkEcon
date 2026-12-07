@@ -1,3 +1,4 @@
+import {slideGraphScales} from './market-slides-supplement.mjs';
 export const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const E=escapeHTML;
 export const graphIDs=q=>[...new Set((q.match(/(?:C\d{2}|E\d)-G\d{2}|G\d{2}[A-Z]+/g)||[]))];
@@ -22,7 +23,7 @@ svgEl.onpointerdown=e=>{const p=coord(e),t=e.target.dataset;if(tool==='erase'){c
 svgEl.onpointermove=e=>{if(!drag)return;const p=coord(e);if(drag.kind==='p')d.points[drag.i].xy=p;else if(drag.kind==='h')d.lines[drag.i].ps[drag.j]=p;else d.lines[drag.i].ps=drag.ps.map(x=>x.map((n,a)=>Math.max(0,Math.min(a?d.yMax:d.xMax,n+p[a]-drag.start[a]))));paper()};svgEl.onpointerup=svgEl.onpointercancel=()=>{if(drag){drag=null;persist();render()}};
 }render();});}
 
-export function questionScale(id){return ({'C02-CS01':[5,12],'C02-T02':[10,60],'C03-CS01':[15,10],'C03-P05':[25,20],'C03-T03':[30,30],'C04-CS01':[150,10],'C04-CS02':[80,50],'C04-CS03':[1600,200],'C04-T02':[120,12],'C05-CS03':[150,30],'C06-CS01':[150,1000],'C06-CS02':[150,30],'C06-P03':[150,10],'C06-P04':[100,15],'C06-T02':[150,1000],'C09-CS01':[100,10],'C09-CS02':[150,12]})[id]||null}
+export function questionScale(id){return Object.hasOwn(slideGraphScales,id)?slideGraphScales[id]:({'C02-CS01':[5,12],'C02-T02':[10,60],'C03-CS01':[15,10],'C03-P05':[25,20],'C03-T03':[30,30],'C04-CS01':[150,10],'C04-CS02':[80,50],'C04-CS03':[1600,200],'C04-T02':[120,12],'C05-CS03':[150,30],'C06-CS01':[150,1000],'C06-CS02':[150,30],'C06-P03':[150,10],'C06-P04':[100,15],'C06-T02':[150,1000],'C09-CS01':[100,10],'C09-CS02':[150,12]})[id]||null}
 
 
 export function goodsForQuestion(id){return ({'C11-CS01':['Free vaccination','Open fishing lake','Netflix subscription','Restaurant pizza','Lighthouse signal','Fee-paying private gym'],'C11-CS03':['Free Wi-Fi before congestion','Free Wi-Fi after congestion'],'C11-P02':['National defence','Pizza','Open ocean fish','Subscription TV'],'C11-T01':['Private good','Public good','Common resource','Club good'],'C11-T05':['Pizza','Lighthouse signal','Open overfished lake','Uncongested subscription service']})[id]||['Item described in the question'];}
