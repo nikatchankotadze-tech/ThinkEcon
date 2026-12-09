@@ -35,3 +35,24 @@ body>header{padding:12px 28px;gap:20px}.course-content{grid-template-columns:min
 @media(min-width:1600px){.course-content{grid-template-columns:minmax(0,1fr) 330px}.courses-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.app-shell{grid-template-columns:180px minmax(0,1fr)}.course-content{grid-template-columns:1fr}#main{padding:24px 18px}}
 @media(max-width:650px){.app-shell{display:block}#main{padding:20px 14px}body>header{padding:12px 14px}.learning-exercise{padding:16px!important}.learning-exercise>p{font-size:16px}.curve-control label{width:100%}}
+
+/* Study flow and question navigation */
+.next-exam { margin-block: 20px; }
+.next-exam h2 { margin-block: .25rem; }
+.exam-blocks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:.5rem 1.5rem; padding-inline-start:1.5rem; }
+.exam-blocks li span { display:block; }
+.question-group { margin-block:1.5rem; }
+.question-group > h3 { padding-block-end:.55rem; border-bottom:1px solid var(--line); }
+.question-group h3 small { font-size:.75em; margin-inline-start:.4em; font-weight:400; }
+.question-filter { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; margin-block:1rem; }
+.question-filter label { margin:0; }
+.question-filter select { width:auto; }
+.question-jumps { display:flex; flex-wrap:wrap; gap:.35rem; margin-block:.8rem; }
+.question-jumps button { min-width:44px; min-height:44px; padding:.3em .5em; }
+.question-jumps button[aria-current=step] { outline:2px solid var(--accent); outline-offset:1px; }
+[data-test-question] h4[tabindex] { scroll-margin-top:6rem; }
+.mark-breakdown li { margin-block:.4rem; }
+.lesson-feedback { margin-block:1rem; }
+.lesson-feedback summary { font-weight:700; cursor:pointer; }
+.lesson-feedback label { max-width:32rem; }
+main:not([data-feedback-ready="true"]) .question-report { display:none; }
