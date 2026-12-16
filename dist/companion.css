@@ -7,3 +7,10 @@
 .companion-shop-grid article h3{margin:0}
 .companion-shop-card{background:var(--soft);border:1px solid var(--line);padding:1rem;border-radius:1rem}
 .companion-shop-card small{display:block}
+.companion-stage{display:grid;place-items:center;min-height:12rem;padding:.5rem;border-radius:1rem;background:radial-gradient(ellipse at center,var(--soft),transparent 68%)}
+.companion-stage .companion-model{width:min(100%,15rem)}
+.wardrobe-thumbnail{width:100%;height:7.5rem;object-fit:contain;border-radius:.7rem;background:var(--surface)}
+.wardrobe-actions{margin-top:auto;align-items:center;gap:.45rem}
+.wardrobe-actions [aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+[data-wardrobe-clear][hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#launcherFace{animation:none}}
