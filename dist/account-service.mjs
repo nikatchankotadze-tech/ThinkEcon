@@ -16,8 +16,8 @@ export async function saveWork(id,state,revision){
  if(revision===null)q=c.from('student_work').insert({user_id:id,state,revision:1});
  else q=c.from('student_work').update({state,revision:revision+1}).eq('user_id',id).eq('revision',revision);
  const {data,error}=await q.select('revision').maybeSingle();
- if(error){if(error.code==='23505')throw Error('Your work changed in another tab or device. Download a backup, then reload.');throw error;}
- if(!data)throw Error('Your work changed in another tab or device. Download a backup, then reload.');return data.revision;
+ if(error){if(error.code==='23505')throw Error('Your work changed in another tab or device. Reload to choose which version to keep.');throw error;}
+ if(!data)throw Error('Your work changed in another tab or device. Reload to choose which version to keep.');return data.revision;
 }
 export async function signOut(){const c=await client();const {error}=await c.auth.signOut({scope:'local'});if(error)throw error;}
 export async function watchAccount(callback){const c=await client();return c.auth.onAuthStateChange((event,s)=>{if(event!=='INITIAL_SESSION')setTimeout(()=>callback(s?.user?.id||null),0)}).data.subscription;}

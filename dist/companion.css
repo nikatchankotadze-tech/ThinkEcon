@@ -1,0 +1,9 @@
+.companion-model{display:block;width:min(100%,13rem);height:auto;margin:.3rem auto}
+.companion-model.companion-model-small{width:2.35rem;height:2.35rem;margin:0;flex:none}
+#petLauncher .companion-model.companion-model-small{width:2.8rem;height:2.8rem}
+.coin-pill{font-variant-numeric:tabular-nums;white-space:nowrap}
+.companion-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:1rem}
+.companion-shop-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}
+.companion-shop-grid article h3{margin:0}
+.companion-shop-card{background:var(--soft);border:1px solid var(--line);padding:1rem;border-radius:1rem}
+.companion-shop-card small{display:block}

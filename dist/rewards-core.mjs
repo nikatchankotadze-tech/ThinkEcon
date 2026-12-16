@@ -7,3 +7,16 @@ export function award(w,key,amount,now=Date.now()){if(w.events.some(e=>e.key===k
 export function purchase(w,id,now=Date.now()){const i=shopItems.find(i=>i.id===id);if(!i)throw Error('Unknown item.');if(!w.owned.includes(id)){if(balance(w)<i.price)throw Error('Keep studying to earn enough coins.');w.events.push({key:'buy:'+id,amount:-i.price,at:now});w.owned.push(id)}w.equipped[i.slot]=id;return i}
 export function equip(w,id){const i=shopItems.find(i=>i.id===id);if(!i||!w.owned.includes(id))throw Error('Purchase this item first.');w.equipped[i.slot]=w.equipped[i.slot]===id?null:id}
 export const reviewReward={read:10,cards:10,case:15,practice:10,watch:10};
+
+export const COURSE_REWARD=100;
+export function courseRewardProgress(s,c,getChapter,topicPassed){
+ // Three IBF chapters are supplementary, as is the Exam Prep bonus unit.
+ const required=c.topics.filter(t=>!((c.id==='ibf'&&[103,108,109].includes(t))||(c.id==='ibf-exam'&&t===305)));
+ const completed=required.filter(t=>{
+  if(topicPassed(s,c.id,t))return true;
+  const ch=getChapter(t);
+  const d=s.graphWork?.[c.id+':'+t];
+  return Boolean(ch?.test?.length&&d?.testSubmitted&&ch.test.every(q=>typeof d.answers?.[q.id]==='string'&&d.answers[q.id].trim()));
+ }).length;
+ return {completed,total:required.length};
+}
