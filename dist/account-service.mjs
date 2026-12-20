@@ -22,5 +22,3 @@ export async function saveWork(id,state,revision){
 export async function signOut(){const c=await client();const {error}=await c.auth.signOut({scope:'local'});if(error)throw error;}
 export async function watchAccount(callback){const c=await client();return c.auth.onAuthStateChange((event,s)=>{if(event!=='INITIAL_SESSION')setTimeout(()=>callback(s?.user?.id||null),0)}).data.subscription;}
 
-export async function studyHeartbeat(active){const c=await client();const {error}=await c.rpc('record_study_heartbeat',{p_active:!!active});if(error)throw error;}
-export async function weeklyLeaderboard(){const c=await client();const {data,error}=await c.rpc('weekly_study_leaderboard');if(error)throw error;return data||[];}

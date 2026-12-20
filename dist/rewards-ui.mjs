@@ -1,11 +1,9 @@
-import {newWallet,balance,award,purchase,equip,shopItems,COURSE_REWARD,courseRewardProgress} from './rewards-core.mjs';
+import {newWallet,balance,purchase,equip,shopItems,creditStudyTime,studyMs,STUDY_MINUTE_MS} from './rewards-core.mjs';
 import {companionModel} from './companion-model.mjs';
 import {courses} from './platform-data.mjs';
-import {courseChapters} from './course-data.mjs';
 import {getCourse,getTopic,topicPassed,completion} from './platform-core.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(c,t)=>'#/learn/'+c+'/'+t+'/read';
-const chapterForTopic=t=>courseChapters.find(c=>c.id===Number(t)-100);
 export function rewardSystem(ctx){
  let angle=-13,tryOn=null;
  const wallet=()=>ctx.state().pet.wardrobeWallet??=newWallet();
@@ -23,25 +21,17 @@ export function rewardSystem(ctx){
   document.querySelectorAll('[data-wardrobe-try]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wardrobeTry===tryOn?.id)));
  }
 
- function sync(){
+ function recordStudy(ms){
   if(!ctx.signedIn?.())return 0;
-  const s=ctx.state(),w=wallet();
-  let earned=0;
-  for(const c of courses.filter(c=>c.ready)){
-   const p=courseRewardProgress(s,c,chapterForTopic,topicPassed);
-   if(p.total>0&&p.completed===p.total)earned+=award(w,'course-complete:'+c.id,COURSE_REWARD);
-  }
-  if(earned){
-   document.querySelectorAll('[data-wallet-balance]').forEach(e=>e.textContent=balance(w));
-   queueMicrotask(()=>ctx.toast('+'+earned+' coins for completing your course work!'));
-  }
+  const w=wallet(),earned=creditStudyTime(w,ms);
+  if(earned)document.querySelectorAll('[data-wallet-balance]').forEach(e=>e.textContent=balance(w));
   return earned;
  }
  function shop(){
   const s=ctx.state(),w=wallet(),coins=balance(w);
-  return `<div class="breadcrumb">Your learning space / Companion shop</div><div class="split"><div><span class="badge">COMPANION SHOP</span><h1>Make it yours.</h1><p>Dress ${esc(s.pet.name)} with the coins you earn from your courses.</p></div><div class="wallet-display"><span>YOUR COINS</span><strong>◉ <span data-wallet-balance>${coins}</span></strong></div></div>
+  return `<div class="breadcrumb">Your learning space / Companion shop</div><div class="split"><div><span class="badge">COMPANION SHOP</span><h1>Make it yours.</h1><p>Dress ${esc(s.pet.name)} with coins earned while you study.</p></div><div class="wallet-display"><span>YOUR COINS</span><strong>◉ <span data-wallet-balance>${coins}</span></strong></div></div>
  <div class="two"><section class="panel pet-preview" id="wardrobePreview"><div id="wardrobeModel" class="companion-stage">${shopVisual()}</div><h2>${esc(s.pet.name)}</h2><p id="wardrobeTryStatus" class="small" role="status">${tryOn?'Trying on '+esc(tryOn.name)+'. No coins spent.':'Wearing your equipped items.'}</p><div class="actions"><button class="secondary" type="button" data-pet-turn="-30" aria-label="Turn companion left">← Rotate</button><button class="secondary" type="button" data-pet-turn="30" aria-label="Turn companion right">Rotate →</button><button class="secondary" type="button" data-wardrobe-clear ${tryOn?'':'hidden'}>Clear try-on</button></div><a href="#/companion">Change name, character or colour</a></section>
- <section class="panel"><h2>How to earn coins</h2><p>Earn ${COURSE_REWARD} coins once per course by submitting all required topic tests. Where a test is automatically scored, pass it. Bonus revision units don’t count. Coins are for cosmetics only; learning stays open.</p><ul>${courses.filter(c=>c.ready).map(c=>{const p=courseRewardProgress(s,c,chapterForTopic,topicPassed);return `<li><a href="#/course/${c.id}">${esc(c.title)}</a>: ${p.completed}/${p.total} required tests${w.events.some(e=>e.key==='course-complete:'+c.id)?' · Coins earned':''}</li>`}).join('')}</ul></section></div>
+ <section class="panel"><h2>How to earn coins</h2><p>Earn 1 coin per minute in a focused lesson. Time adds up across lessons and sessions; a paused timer or background tab doesn’t count.</p><p><strong>${Math.floor((studyMs(w)%STUDY_MINUTE_MS)/1000)} / 60 seconds</strong> toward your next coin.</p><p class="small">Coins you already earned and items you own stay yours. Coins are only for cosmetics.</p></section></div>
  <div class="section-head"><h2>Clothes & accessories</h2></div><div class="companion-shop-grid">${shopItems.map(item=>{const owned=w.owned.includes(item.id),on=w.equipped[item.slot]===item.id;return `<article class="companion-shop-card"><img class="wardrobe-thumbnail" src="${thumb(s.pet,item)}" alt="${esc(item.name)} on ${esc(s.pet.look)}"><h3>${esc(item.name)}</h3><small>${item.slot==='outfit'?'Clothing':item.slot==='hat'?'Headwear':'Accessory'} · ${owned?(on?'Equipped':'Owned'):item.price+' coins'}</small><div class="actions wardrobe-actions"><button type="button" class="text-button" data-wardrobe-try="${item.id}" aria-pressed="${tryOn?.id===item.id}">Try on</button><button type="button" class="secondary" data-wardrobe-${owned?'equip':'buy'}="${item.id}" ${!owned&&coins<item.price?'disabled':''}>${owned?(on?'Remove':'Equip'):'Buy for '+item.price+' coins'}</button></div></article>`}).join('')}</div>`;
  }
  function courseMap(c){if(!c.ready)return '<div class="panel"><h3>Coming soon</h3><p>This course is being prepared.</p></div>';const s=ctx.state(),next=c.topics.find(t=>!topicPassed(s,c.id,t)),passed=c.topics.filter(t=>topicPassed(s,c.id,t)).length;return `<section class="panel journey"><div class="split"><div><span class="eyebrow">YOUR PROGRESS MAP</span><h2>${next?'One topic at a time.':'Course complete. Keep exploring!'}</h2><p>${passed} of ${c.topics.length} topics passed · ${completion(s,c.id)}%</p></div><span class="badge">${next?'◎ Your next stop is highlighted':'✓ Completed'}</span></div><ol class="journey-path">${c.topics.map((t,i)=>{const done=topicPassed(s,c.id,t),started=(s.time[c.id+':'+t]||0)>0;return `<li class="${done?'passed':t===next?'current':''}"><a href="${link(c.id,t)}" ${t===next?'aria-current="step"':''}><span class="journey-node">${done?'✓':i+1}</span><span><strong>${getTopic(t).short}</strong><small>${getTopic(t).unscored?'Optional · unscored':getTopic(t).placeholder?'Coming soon':done?'Passed above 80%':t===next?'Your next step':started?'In progress':'Ready to explore'}</small></span><span class="journey-arrow">→</span></a></li>`}).join('')}</ol><p class="small">Follow the path or jump to any topic. Only a test score above 80% completes a stop; exactly 80% needs another try.</p></section>`}
@@ -50,7 +40,6 @@ export function rewardSystem(ctx){
  function wire(){
   const select=document.getElementById('mapCourse');
   if(select)select.onchange=e=>{ctx.state().settings.mapCourse=e.target.value;ctx.save();ctx.render(false)};
-  if(sync())ctx.save();
   if(ctx.route().page!=='shop'){tryOn=null;return;}
   document.querySelectorAll('[data-wardrobe-buy],[data-wardrobe-equip],[data-wardrobe-try],[data-wardrobe-clear],[data-pet-turn]').forEach(button=>{
    button.onclick=()=>{
@@ -68,5 +57,5 @@ export function rewardSystem(ctx){
    };
   });
  }
- return {init:()=>{},badge,petVisual,petDraft,shop,map,courseMap,scoreboard:map,begin:()=>{},wire,sync,action:()=>Promise.resolve(),isCloud:()=>false};
+ return {init:()=>{},badge,petVisual,petDraft,shop,map,courseMap,begin:()=>{},wire,recordStudy,action:()=>Promise.resolve(),isCloud:()=>false};
 }
